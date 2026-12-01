@@ -10,7 +10,9 @@ import modelo.Reserva;
 import modelo.Stand;
 
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
@@ -29,11 +31,79 @@ public class Main {
             SistemaController sistema = new SistemaController(conexion);
             sistema.cargarDatosIniciales();
             sistema.suscribirObservador(mensaje -> System.out.println("\n[Notificación] " + mensaje));
-            new Main(sistema).ejecutarMenu();
+            Main main = new Main(sistema);
+            main.mostrarEstadoPagosEditoriales();
+            main.mostrarSaldosReservaciones();
+            main.ejecutarMenu();
         } catch (SQLException | IllegalStateException e) {
             System.err.println("No se pudo iniciar el sistema: " + e.getMessage());
             System.err.println("Configura DB_URL, DB_USER y DB_PASSWORD, y ejecuta database_cloud.sql.");
         }
+    }
+
+    private void mostrarEstadoPagosEditoriales() throws SQLException {
+        List<Editorial> editoriales = sistema.listarEditoriales();
+        List<Reserva> reservas = sistema.listarReservas();
+
+        System.out.println("\n===== ESTADO DE PAGO POR EDITORIAL =====");
+        if (editoriales.isEmpty()) {
+            System.out.println("No hay editoriales registradas.");
+            return;
+        }
+
+        for (Editorial editorial : editoriales) {
+            double totalPorPagar = 0;
+            double saldoPendiente = 0;
+            int cantidadReservas = 0;
+            for (Reserva reserva : reservas) {
+                if (reserva.getEditorialId() == editorial.getId()) {
+                    totalPorPagar += reserva.getCostoTotal();
+                    saldoPendiente += reserva.getSaldoPendiente();
+                    cantidadReservas++;
+                }
+            }
+
+            if (cantidadReservas == 0) {
+                System.out.printf("%s: sin reservaciones.%n", editorial.getNombre());
+            } else if (saldoPendiente == 0.0) {
+                System.out.printf("%s: pago cubierto (total: %.2f).%n",
+                        editorial.getNombre(), totalPorPagar);
+            } else {
+                System.out.printf("%s: pago pendiente (total: %.2f, falta: %.2f).%n",
+                        editorial.getNombre(), totalPorPagar, saldoPendiente);
+            }
+        }
+    }
+
+    private void mostrarSaldosReservaciones() throws SQLException {
+        List<Editorial> editoriales = sistema.listarEditoriales();
+        List<Reserva> reservas = sistema.listarReservas();
+
+        System.out.println("\n===== SALDOS DE RESERVACIONES =====");
+        if (reservas.isEmpty()) {
+            System.out.println("No hay reservaciones registradas.");
+            return;
+        }
+
+        Map<Integer, String> nombresEditoriales = new HashMap<>();
+        for (Editorial editorial : editoriales) {
+            nombresEditoriales.put(editorial.getId(), editorial.getNombre());
+        }
+
+        double totalPorPagar = 0;
+        double totalPendiente = 0;
+        for (Reserva reserva : reservas) {
+            double saldoPendiente = reserva.getSaldoPendiente();
+            double total = reserva.getCostoTotal();
+            String nombreEditorial = nombresEditoriales.getOrDefault(
+                    reserva.getEditorialId(), "Editorial " + reserva.getEditorialId());
+            System.out.printf("Reservación %d | %s | Total: %.2f | Pagado: %.2f | Falta: %.2f%n",
+                    reserva.getId(), nombreEditorial, total, total - saldoPendiente, saldoPendiente);
+            totalPorPagar += total;
+            totalPendiente += saldoPendiente;
+        }
+        System.out.printf("Total de reservaciones: %.2f | Total pendiente: %.2f%n",
+                totalPorPagar, totalPendiente);
     }
 
     private void ejecutarMenu() {

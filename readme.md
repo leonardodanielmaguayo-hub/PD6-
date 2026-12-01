@@ -34,6 +34,8 @@ java -cp ".;C:\ruta\postgresql-42.7.7.jar" codigo.Main
 
 Si agregaste el controlador con **Java: Configure Classpath**, abre `codigo\Main.java` y usa **Run Java**. Al iniciar, el programa comprueba la conexión, completa datos iniciales solo si las tablas de editoriales o stands están vacías, y presenta el menú interactivo.
 
+Antes del menú, muestra el estado de pago acumulado por editorial y el detalle del total, lo pagado y el saldo pendiente de cada reservación.
+
 ## Uso y reglas
 
 - Las fechas se ingresan en formato `AAAA-MM-DD`.
