@@ -8,6 +8,10 @@ import modelo.Pago;
 import modelo.Reserva;
 import modelo.Stand;
 import modelo.SujetoObservado;
+import persistencia.EditorialDAO;
+import persistencia.PagoDAO;
+import persistencia.ReservaDAO;
+import persistencia.StandDAO;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

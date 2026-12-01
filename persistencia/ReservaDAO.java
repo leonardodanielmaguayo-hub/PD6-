@@ -1,4 +1,4 @@
-package controlador;
+package persistencia;
 
 import modelo.Reserva;
 

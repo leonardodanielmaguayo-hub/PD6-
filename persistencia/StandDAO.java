@@ -1,4 +1,4 @@
-package controlador;
+package persistencia;
 
 import modelo.EstadoStand;
 import modelo.Stand;
